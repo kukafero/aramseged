@@ -417,7 +417,7 @@ function naploHtml() {
     <section class="card">
       <h2>Mennyi áll az órán?</h2>
       <p>A villanyórán lévő számot írd be. Nem a különbséget: magát a számot, ami az órán nő.</p>
-      <p class="meter-read" aria-live="polite">${esc(showPad(ui.pad))}</p>
+      ${numberField("meter-input", "meter", ui.pad, "Óraállás kilowattórában")}
       ${padHtml("meter")}
       <div class="stepper" style="margin-top:0.9rem">
         <button type="button" data-month="-1" aria-label="Előző hónap">−</button>
@@ -468,6 +468,19 @@ function dayFor(y, m) {
   const parts = budapestParts(now());
   if (y === parts.year && m === parts.month) return parts.day;
   return new Date(Date.UTC(y, m, 0)).getUTCDate();
+}
+
+function numberField(id, kind, pad, label) {
+  return `<label class="sr-only" for="${id}">${esc(label)}</label>
+    <input id="${id}" class="meter-read" inputmode="decimal" enterkeyhint="done" autocomplete="off" autocapitalize="off" spellcheck="false" data-pad-input="${kind}" value="${esc(pad)}" placeholder="–" aria-live="polite">`;
+}
+
+function sanitizePad(raw, maxDecimals) {
+  const text = String(raw).replace(/\s/g, "").replace(/\./g, ",").replace(/[^\d,]/g, "");
+  const comma = text.indexOf(",");
+  const whole = (comma === -1 ? text : text.slice(0, comma)).slice(0, 7);
+  if (comma === -1 || !maxDecimals) return whole;
+  return `${whole},${text.slice(comma + 1).replace(/,/g, "").slice(0, maxDecimals)}`;
 }
 
 function showPad(pad) {
@@ -629,7 +642,7 @@ function settingsHtml() {
     <h1>Beállítások</h1>
     <section class="card">
       <label for="name"><h2>Hogy szólítsunk?</h2></label>
-      <input id="name" value="${esc(state.profile.name)}" maxlength="40" autocomplete="name" style="width:100%;min-height:4rem;font-size:1.4rem;padding:0.6rem 0.8rem;border-radius:1rem;border:3px solid var(--line)">
+      <input id="name" class="field" value="${esc(state.profile.name)}" maxlength="40" autocomplete="name" enterkeyhint="done">
     </section>
     <section class="card">
       <h2>Milyen a tarifád?</h2>
@@ -675,7 +688,7 @@ function priceEditorHtml() {
     return `<section class="card">
       <h2>${esc(field.label)}</h2>
       <p>Írd be a számládról. ${esc(field.unit)}.</p>
-      <p class="meter-read">${esc(showPad(ui.pricePad))}</p>
+      ${numberField("price-input", "price", ui.pricePad, field.label)}
       ${padHtml("price")}
       <div class="stack" style="margin-top:0.8rem">
         <button type="button" class="btn btn-primary" data-price-save>Kész, ezt az árat használom</button>
@@ -990,10 +1003,23 @@ document.addEventListener("click", (event) => {
 });
 
 document.addEventListener("input", (event) => {
-  if (event.target.id !== "name") return;
-  state.profile.name = event.target.value.slice(0, 40);
-  save();
-  document.getElementById("hello").textContent = helloText();
+  if (event.target.id === "name") {
+    state.profile.name = event.target.value.slice(0, 40);
+    save();
+    document.getElementById("hello").textContent = helloText();
+    return;
+  }
+  const kind = event.target.dataset.padInput;
+  if (!kind) return;
+  const next = sanitizePad(event.target.value, kind === "price" ? 3 : 1);
+  if (kind === "price") ui.pricePad = next;
+  else ui.pad = next;
+  if (event.target.value !== next) {
+    const pos = event.target.selectionStart ?? next.length;
+    event.target.value = next;
+    const caret = Math.min(pos, next.length);
+    event.target.setSelectionRange(caret, caret);
+  }
 });
 
 document.addEventListener("change", (event) => {
@@ -1006,6 +1032,12 @@ document.addEventListener("change", (event) => {
 document.addEventListener("keydown", (event) => {
   if (ui.modal) {
     if (event.key === "Escape") closeModal();
+    return;
+  }
+  if (event.target.dataset && event.target.dataset.padInput && event.key === "Enter") {
+    event.preventDefault();
+    if (event.target.dataset.padInput === "price") document.querySelector("[data-price-save]")?.click();
+    else saveReading(false);
     return;
   }
   if (event.target.matches("input, textarea")) return;

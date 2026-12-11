@@ -1,4 +1,4 @@
-const CACHE = "aramseged-v5";
+const CACHE = "aramseged-v6";
 const ROOT = new URL("./", self.location);
 const FILES = [
   "./",
