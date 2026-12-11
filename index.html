@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0f6a3a">
+  <meta name="description" content="Áramsegéd: mikor érdemes mosni, mennyit eszik egy gép, és hol tart az éves áramkeret. Nagy betűk, magyarul, bejelentkezés nélkül.">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Áramsegéd">
+  <meta name="mobile-web-app-capable" content="yes">
+  <title>Áramsegéd</title>
+  <script>
+    (function () {
+      var path = location.pathname;
+      if (!path.endsWith("/")) {
+        var last = path.slice(path.lastIndexOf("/") + 1);
+        path = last.indexOf(".") === -1 ? path + "/" : path.slice(0, path.lastIndexOf("/") + 1);
+      }
+      var base = document.createElement("base");
+      base.href = location.origin + path;
+      document.head.appendChild(base);
+    })();
+  </script>
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+  <a class="skip" href="#tartalom">Ugrás a tartalomhoz</a>
+  <div class="app">
+    <header>
+      <div>
+        <p class="eyebrow">Áramsegéd</p>
+        <p class="hello" id="hello">Szia!</p>
+      </div>
+      <button type="button" class="btn btn-ghost header-btn" data-go="beallitasok">Beállítások</button>
+    </header>
+    <main id="tartalom" tabindex="-1"></main>
+    <nav class="tabbar" aria-label="Főmenü">
+      <button type="button" data-go="home">Kezdőlap</button>
+      <button type="button" data-go="mikor">Mikor</button>
+      <button type="button" data-go="kalkulator">Gépek</button>
+      <button type="button" data-go="naplo">Óra</button>
+      <button type="button" data-go="tippek">Tippek</button>
+    </nav>
+  </div>
+  <div id="modal" hidden></div>
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
