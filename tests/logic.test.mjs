@@ -227,6 +227,9 @@ test("export and import round-trip, and a foreign file is refused", () => {
   const back = parseBackup(text);
   assert.equal(back.profile.name, "Antal");
   assert.equal(back.readings[0].kwh, 10920);
-  assert.throws(() => parseBackup('{"app":"más"}'), /Áramsegéd/);
+  assert.throws(() => parseBackup('{"app":"más"}'), /Villanyszámla/);
+  const oldFile = JSON.parse(text);
+  oldFile.app = "Áramsegéd";
+  assert.equal(parseBackup(JSON.stringify(oldFile)).readings[0].kwh, 10920);
   assert.throws(() => parseBackup("nem json"), /nem olvasható/);
 });

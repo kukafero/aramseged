@@ -112,11 +112,10 @@ header {
 .eyebrow {
   margin: 0;
   font-weight: 700;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.01em;
   color: var(--green);
-  font-size: 0.95rem;
+  font-size: 1.45rem;
 }
-.hello { margin: 0; font-size: 1.35rem; font-weight: 700; }
 
 main {
   width: min(44rem, 100%);

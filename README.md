@@ -1,4 +1,4 @@
-# Áramsegéd
+# Villanyszámla
 
 Egyszerű, nagy betűs segéd Antalnak: mikor érdemes mosni, mennyit eszik egy gép, és hol tart az éves áramkeret.
 

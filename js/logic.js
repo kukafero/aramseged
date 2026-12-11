@@ -24,7 +24,8 @@
  *   „Miért kell közel 1 millió új okosmérő Magyarországra 2030-ig?”
  */
 
-export const APP_NAME = "Áramsegéd";
+export const APP_NAME = "Villanyszámla";
+const KNOWN_APP_NAMES = new Set([APP_NAME, "Áramsegéd"]);
 export const PRICE_AS_OF = "2026-11-28";
 export const PRICE_AS_OF_HU = "2026. november 28.";
 export const ANNUAL_LIMIT = 2523;
@@ -914,8 +915,8 @@ export function parseBackup(text) {
   } catch {
     throw new Error("Ez a fájl nem olvasható. JSON fájl kell, amit ez az app mentett.");
   }
-  if (!parsed || parsed.app !== APP_NAME || !parsed.data) {
-    throw new Error("Ez a fájl nem Áramsegéd mentés. Olyan fájlt nyiss meg, amit a Mentés gomb készített.");
+  if (!parsed || !KNOWN_APP_NAMES.has(parsed.app) || !parsed.data) {
+    throw new Error("Ez a fájl nem Villanyszámla mentés. Olyan fájlt nyiss meg, amit a Mentés gomb készített.");
   }
   return normalizeState(parsed.data);
 }

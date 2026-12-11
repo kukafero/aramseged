@@ -97,11 +97,6 @@ function save() {
   localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
 }
 
-function helloText() {
-  const name = state.profile.name.trim() || "Antal";
-  return `Szia, ${name}!`;
-}
-
 function chipFor(level) {
   if (level === "good") return "Jó idő";
   if (level === "bad") return "Inkább máskor";
@@ -127,7 +122,6 @@ function go(view, keepFlash = false) {
 function render(resetScroll) {
   try {
   ui.view = VIEWS.includes(ui.view) ? ui.view : "home";
-  document.getElementById("hello").textContent = helloText();
   document.querySelectorAll("[data-go]").forEach((button) => {
     if (button.dataset.go === ui.view) button.setAttribute("aria-current", "page");
     else button.removeAttribute("aria-current");
@@ -641,10 +635,6 @@ function settingsHtml() {
   return `<div class="stack">
     <h1>Beállítások</h1>
     <section class="card">
-      <label for="name"><h2>Hogy szólítsunk?</h2></label>
-      <input id="name" class="field" value="${esc(state.profile.name)}" maxlength="40" autocomplete="name" enterkeyhint="done">
-    </section>
-    <section class="card">
       <h2>Milyen a tarifád?</h2>
       <p>Ha nem tudod, hagyd az A1 általános tarifán. A számlán az árszabás neve látszik.</p>
       <div class="choice-grid">${tariffButtons}</div>
@@ -874,7 +864,7 @@ function exportFile() {
   const parts = budapestParts(now());
   const url = URL.createObjectURL(blob);
   link.href = url;
-  link.download = `aramseged-${parts.year}-${String(parts.month).padStart(2, "0")}-${String(parts.day).padStart(2, "0")}.json`;
+  link.download = `villanyszamla-${parts.year}-${String(parts.month).padStart(2, "0")}-${String(parts.day).padStart(2, "0")}.json`;
   document.body.append(link);
   link.click();
   link.remove();
@@ -1003,12 +993,6 @@ document.addEventListener("click", (event) => {
 });
 
 document.addEventListener("input", (event) => {
-  if (event.target.id === "name") {
-    state.profile.name = event.target.value.slice(0, 40);
-    save();
-    document.getElementById("hello").textContent = helloText();
-    return;
-  }
   const kind = event.target.dataset.padInput;
   if (!kind) return;
   const next = sanitizePad(event.target.value, kind === "price" ? 3 : 1);
@@ -1074,6 +1058,12 @@ function boot() {
   if (!VIEWS.includes(hash)) history.replaceState(null, "", "#home");
   render(true);
   if ("serviceWorker" in navigator) {
+    let reloading = false;
+    navigator.serviceWorker.addEventListener("controllerchange", () => {
+      if (reloading) return;
+      reloading = true;
+      window.location.reload();
+    });
     const baseHref = document.querySelector("base")?.href || new URL("./", location.href).href;
     navigator.serviceWorker.register(new URL("sw.js", baseHref)).catch(() => {});
   }
